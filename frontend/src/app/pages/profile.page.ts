@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { DsInput } from '../design-system/index';
+import { CATALOG_ONLY } from '../core/config/app.config.constants';
 import { AuthService } from '../core/services/auth.service';
 import { INVALID_PHONE_MESSAGE, normalizeArPhone } from '../core/phone';
 import { PromotionService } from '../core/services/promotion.service';
@@ -89,7 +90,9 @@ type FormMessage = { ok: boolean; text: string } | null;
           </form>
 
           <div class="flex flex-wrap gap-3">
-            <a routerLink="/mis-pedidos" class="vy-btn">Mis pedidos</a>
+            @if (!catalogOnly) {
+              <a routerLink="/mis-pedidos" class="vy-btn">Mis pedidos</a>
+            }
             <button type="button" class="vy-btn vy-btn--secundario" (click)="logout()">Cerrar sesión</button>
           </div>
         }
@@ -99,6 +102,7 @@ type FormMessage = { ok: boolean; text: string } | null;
 })
 export class ProfilePage {
   auth = inject(AuthService);
+  catalogOnly = CATALOG_ONLY;
   private router = inject(Router);
 
   private promotions = inject(PromotionService);
@@ -120,6 +124,7 @@ export class ProfilePage {
   savingPassword = signal(false);
 
   constructor() {
+    if (CATALOG_ONLY) return;
     // Si falla, la sección simplemente no aparece.
     this.promotions.myReferrals().then(r => this.referrals.set(r)).catch(() => {});
     this.promotions.myCoupons().then(c => this.coupons.set(c)).catch(() => {});

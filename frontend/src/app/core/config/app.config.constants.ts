@@ -2,30 +2,29 @@
 // backend, ver backend/app/core/config.py).
 export const STORE_NAME = 'VACONYAPA';
 
-// Datos del vendedor que la ley pide mostrar (Ley 24.240 de Defensa del
-// Consumidor / Res. 424/2020): van en el pie y en las páginas legales.
-// ⚠️ COMPLETAR con los datos reales antes de abrir al público.
-export const SELLER = {
-  /** Razón social o nombre y apellido del titular. */
-  legalName: 'COMPLETAR: razón social o nombre del titular',
-  cuit: 'COMPLETAR: XX-XXXXXXXX-X',
-  address: 'COMPLETAR: domicilio, Rosario, Santa Fe',
-  email: 'COMPLETAR: contacto@dominio',
-  /** Link del QR "Data Fiscal" de ARCA (ex AFIP). Vacío = no se muestra. */
-  dataFiscalUrl: '',
-};
+// Modo catálogo: el carrito arma un mensaje de WhatsApp en vez de registrar el
+// pedido, y se oculta lo que depende de pedidos (checkout, mis pedidos,
+// promociones, referidos y sus pantallas de admin). La versión NestJS todavía
+// no tiene esos endpoints; con el backend completo, poner `false`.
+export const CATALOG_ONLY: boolean = true;
+
+// "¿Olvidaste tu contraseña?" en el login. Poner `true` recién con el SMTP
+// configurado en el servidor: sin eso, el mail nunca llega.
+export const PASSWORD_RESET_ENABLED: boolean = false;
+
+// Email de contacto público: pie y páginas legales. Vacío = no se muestra.
+export const CONTACT_EMAIL = 'vaconyapa72@gmail.com';
 
 // Redes de la tienda, con su ícono en el pie. Las que queden vacías no se
 // muestran. WhatsApp no va acá: sale de ADMIN_WHATSAPP (abajo).
 export const SOCIAL_LINKS: { label: string; href: string; network: 'instagram' | 'tiktok' | 'facebook' }[] = [
-  { label: 'Instagram', href: '', network: 'instagram' }, // ej. https://www.instagram.com/vaconyapa
-  { label: 'TikTok', href: '', network: 'tiktok' }, // ej. https://www.tiktok.com/@vaconyapa
-  { label: 'Facebook', href: '', network: 'facebook' }, // ej. https://www.facebook.com/vaconyapa
+  { label: 'Instagram', href: 'https://www.instagram.com/vacon_yapa', network: 'instagram' },
+  { label: 'TikTok', href: 'https://www.tiktok.com/@vaconyapa5', network: 'tiktok' },
+  { label: 'Facebook', href: 'https://www.facebook.com/share/1Cm5m21PZd/', network: 'facebook' },
 ];
 
 // Número de WhatsApp del admin, formato internacional sin "+" ni espacios (ej. 5493811234567).
-// Reemplazar por el número real antes de usar en producción.
-export const ADMIN_WHATSAPP = '549XXXXXXXXXX';
+export const ADMIN_WHATSAPP = '5493415971551';
 
 // Placeholder para productos sin ninguna imagen cargada (ver
 // backend/app/modules/products: `ProductRead.image` es "" cuando `images`

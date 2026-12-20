@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DsInput } from '../design-system/index';
 import { VyLogoComponent } from '../shared/brand/vy-logo.component';
+import { PASSWORD_RESET_ENABLED } from '../core/config/app.config.constants';
 import { AuthService } from '../core/services/auth.service';
 
 @Component({
@@ -36,7 +37,9 @@ import { AuthService } from '../core/services/auth.service';
             name="password"
           />
 
-          <a routerLink="/forgot-password" class="text-sm font-bold hover:underline self-end">¿Olvidaste tu contraseña?</a>
+          @if (passwordResetEnabled) {
+            <a routerLink="/forgot-password" class="text-sm font-bold hover:underline self-end">¿Olvidaste tu contraseña?</a>
+          }
 
           @if (error()) {
             <p class="text-sm text-error">{{ error() }}</p>
@@ -59,6 +62,7 @@ import { AuthService } from '../core/services/auth.service';
   `,
 })
 export class LoginPage {
+  passwordResetEnabled = PASSWORD_RESET_ENABLED;
   private auth = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);

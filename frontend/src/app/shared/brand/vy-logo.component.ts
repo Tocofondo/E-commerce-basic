@@ -3,6 +3,14 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 export type VyLogoVariante = 'principal' | 'horizontal' | 'sello' | 'sello-simple';
 export type VyLogoFondo = 'oscuro' | 'claro';
 
+/** Ancho y alto del viewBox de cada SVG: reservan el lugar antes de que cargue. */
+const MEDIDAS: Record<VyLogoVariante, { ancho: number; alto: number }> = {
+  principal: { ancho: 680, alto: 272 },
+  horizontal: { ancho: 672, alto: 103 },
+  sello: { ancho: 188, alto: 96 },
+  'sello-simple': { ancho: 92, alto: 92 },
+};
+
 /**
  * Logo de VACONYAPA.
  *
@@ -18,7 +26,7 @@ export type VyLogoFondo = 'oscuro' | 'claro';
   selector: 'vy-logo',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<img [src]="src" alt="VACONYAPA" [style.height]="alto" decoding="async" />`,
+  template: `<img [src]="src" alt="VACONYAPA" [attr.width]="medidas.ancho" [attr.height]="medidas.alto" [style.height]="alto" decoding="async" />`,
   styles: [
     `
       :host { display: inline-flex; line-height: 0; }
@@ -30,6 +38,10 @@ export class VyLogoComponent {
   @Input() variante: VyLogoVariante = 'horizontal';
   @Input() fondo: VyLogoFondo = 'oscuro';
   @Input() alto = '40px';
+
+  get medidas() {
+    return MEDIDAS[this.variante];
+  }
 
   get src(): string {
     // Relativa al <base href>, para que ande bajo un sub-path (GitHub Pages).

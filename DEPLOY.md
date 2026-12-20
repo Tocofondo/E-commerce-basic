@@ -21,20 +21,18 @@ build de Angular usa `/api/v1` relativo (`frontend/src/environments/`).
 
 ## Antes de empezar (en el repo)
 
-- [ ] Poner el número de WhatsApp real del admin en
-      `frontend/src/app/core/config/app.config.constants.ts` (`ADMIN_WHATSAPP`,
-      formato internacional sin `+` ni espacios, ej. `5493811234567`) y
-      commitearlo. Mientras siga el placeholder, el checkout no muestra el
-      botón "Enviar pedido por WhatsApp".
+- [x] WhatsApp del admin (`ADMIN_WHATSAPP`), email de contacto
+      (`CONTACT_EMAIL`) y redes (`SOCIAL_LINKS`), en
+      `frontend/src/app/core/config/app.config.constants.ts`. El WhatsApp va en
+      formato internacional sin `+` ni espacios. Lo que quede vacío no se muestra.
+- [ ] Poner `CATALOG_ONLY = false` en ese mismo archivo (y
+      `PASSWORD_RESET_ENABLED = true` si hay SMTP): este deploy usa el backend
+      completo, con pedidos y promociones.
 - [ ] Tener (opcional pero recomendado) un dominio, ej. un `.com.ar` en
       [NIC Argentina](https://nic.ar).
 
 ### Antes de abrir al público
 
-- [ ] Completar los datos del vendedor (`SELLER`: razón social, CUIT,
-      domicilio, email y, si lo tenés, el link del QR "Data Fiscal" de ARCA) y
-      las redes (`SOCIAL_LINKS`) en `app.config.constants.ts`. Se muestran en
-      el pie y en las páginas legales; hoy dicen `COMPLETAR`.
 - [ ] Cambiar el dominio de `og:image` en `frontend/src/index.html` por el
       real (tiene que ser una URL absoluta).
 - [ ] Hacer revisar por un abogado o contador `/terminos`, `/privacidad` y el

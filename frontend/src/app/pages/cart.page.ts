@@ -1,7 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CATALOG_ONLY } from '../core/config/app.config.constants';
+import { AuthService } from '../core/services/auth.service';
 import { CartService } from '../core/services/cart.service';
 import { cartQuote } from '../core/services/promotion.service';
+import { WhatsappService } from '../core/services/whatsapp.service';
 import { VyLogoComponent } from '../shared/brand/vy-logo.component';
 import { PesosPipe } from '../shared/store/pesos.pipe';
 
@@ -87,7 +90,10 @@ import { PesosPipe } from '../shared/store/pesos.pipe';
             <p class="text-sm text-error">Ajustá las cantidades marcadas: el stock cambió desde que las agregaste.</p>
           }
           @if (cart.overStock().length) {
-            <button type="button" class="vy-btn" disabled>Ir a pagar</button>
+            <button type="button" class="vy-btn" disabled>{{ catalogOnly ? 'Pedir por WhatsApp' : 'Ir a pagar' }}</button>
+          } @else if (catalogOnly) {
+            <a [href]="whatsappLink()" target="_blank" rel="noopener" class="vy-btn">Pedir por WhatsApp</a>
+            <p class="vy-muted text-sm text-right">Se abre el chat con tu pedido escrito: mandalo y coordinamos el pago y la entrega.</p>
           } @else {
             <a routerLink="/checkout" class="vy-btn">Ir a pagar</a>
           }
@@ -100,4 +106,11 @@ import { PesosPipe } from '../shared/store/pesos.pipe';
 export class CartPage {
   cart = inject(CartService);
   quote = cartQuote().quote;
+
+  catalogOnly = CATALOG_ONLY;
+  private auth = inject(AuthService);
+  private whatsapp = inject(WhatsappService);
+  whatsappLink = computed(() =>
+    this.whatsapp.buildCartLink(this.cart.items(), this.cart.total(), this.auth.currentUser()?.name),
+  );
 }

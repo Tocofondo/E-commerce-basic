@@ -21,8 +21,20 @@ keep the same routes and JSON so `frontend/` doesn't change.
   and migrations in `api/prisma`, output in `dist/` (Angular in `dist/public`).
   ESM: relative imports end in `.js`.
 - Done: config, Prisma schema, static/SPA serving (`web.ts`), `/health`,
-  token-gated `/api/v1/diagnostics` (temporary). Not ported: every business
-  module. Deploy steps: `HOSTINGER.md`.
+  token-gated `/api/v1/diagnostics` (temporary), auth (`api/src/auth`; use its
+  `UserGuard`/`AdminGuard`/`@CurrentUser()`) and products (`api/src/products`,
+  photos with sharp). Not ported: orders, promotions, withdrawals. Deploy
+  steps: `HOSTINGER.md`.
+- Image URLs are relative (`/static/products/...`): one app serves everything.
+- The owner stopped the port here: the store runs as a catalog. `CATALOG_ONLY`
+  (`app.config.constants.ts`) makes the cart a WhatsApp message and hides
+  checkout, orders, promotions, referrals, withdrawals and their admin pages.
+  Set it to `false` to work on those against `backend/`.
+- Shared helpers in `api/src/common`: `ApiError` (`{ detail }` like FastAPI),
+  `ZodPipe` (422 in Pydantic's format), `IdPipe`, `money`, `RateLimiter`,
+  `Mailer`, `arPhone`.
+- Admins are promoted with SQL (`HOSTINGER.md`); no endpoint creates them.
+- Hostinger loads `dist/main.js` with `require()`: no top-level `await` in `api/src`.
 - Constraints: no background workers or long-lived in-memory state (the host
   stops idle apps), uploads outside the app folder (`UPLOADS_DIR`).
 - CHECKs and `utf8mb4_bin` columns are handwritten in the init migration.
@@ -32,6 +44,7 @@ keep the same routes and JSON so `frontend/` doesn't change.
 npm ci                 # also runs prisma generate
 cp .env.example .env   # fill in; needs a local MySQL
 npm run db:deploy && npm run build && npm run dev
+npm run test:api       # real MySQL, wipes its `<DATABASE_URL>_test_*` databases
 ```
 
 ## Commands
@@ -303,8 +316,9 @@ src/app/
 ```
 
 Routes are declared in `app.routes.ts`: customer routes are nested under
-`StoreLayout`, admin routes (lazy, `loadComponent`, so the store bundle
-doesn't ship them) under `AdminLayout` gated by `adminGuard`;
+`StoreLayout` (home and catalog are in the initial bundle, the rest is lazy and
+preloaded after first load), admin routes (`pages/admin/admin.routes.ts`, lazy
+and never preloaded) under `AdminLayout` gated by `adminGuard`;
 `mis-pedidos`, `perfil` are gated by `authGuard` (`checkout` is not: guests
 can buy). Guards redirect to
 `/login`, or to `/` if a non-admin hits `/admin`.
@@ -359,7 +373,8 @@ integration for it. Admin's WhatsApp number is `ADMIN_WHATSAPP` in
 every WhatsApp button/redirect is hidden (`WhatsappService.adminConfigured`).
 The same file holds `SOCIAL_LINKS` (Instagram/TikTok/Facebook icons in the
 store footer, hidden while `href` is empty; the WhatsApp icon comes from
-`ADMIN_WHATSAPP`) and `SELLER` (legal seller data, still `COMPLETAR`).
+`ADMIN_WHATSAPP`) and `CONTACT_EMAIL` (footer and legal pages, hidden while
+empty). The owner chose not to publish legal name, CUIT or address.
 
 ## Out of scope (current prototype)
 

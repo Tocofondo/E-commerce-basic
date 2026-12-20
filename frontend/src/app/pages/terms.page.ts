@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SELLER, STORE_NAME } from '../core/config/app.config.constants';
+import { CATALOG_ONLY, CONTACT_EMAIL, STORE_NAME } from '../core/config/app.config.constants';
+import { WhatsappService } from '../core/services/whatsapp.service';
 
 // Texto modelo: revisarlo con un abogado o contador antes de abrir al
 // público (envíos, medios de pago y plazos dependen de cómo opere la tienda).
@@ -13,14 +14,19 @@ import { SELLER, STORE_NAME } from '../core/config/app.config.constants';
       <article class="max-w-3xl mx-auto vy-legal">
         <h1 class="vy-titulo"><span class="vy-marker">Términos y</span> <span class="vy-heavy">condiciones</span></h1>
         <p>
-          Estos términos regulan las compras en {{ store }}, operada por <strong>{{ seller.legalName }}</strong>
-          (CUIT {{ seller.cuit }}), con domicilio en {{ seller.address }}. Al hacer un pedido aceptás estas condiciones.
+          Estos términos regulan las compras en <strong>{{ store }}</strong>. Al hacer un pedido aceptás estas
+          condiciones.
         </p>
 
         <h2>Pedidos y precios</h2>
         <p>
-          Los precios son finales y están expresados en pesos argentinos. Al confirmar un pedido descontamos el
-          stock y te mandamos un mail con el detalle. El pedido queda firme cuando coordinamos con vos el pago y la
+          Los precios son finales y están expresados en pesos argentinos.
+          @if (catalogOnly) {
+            Los pedidos se hacen por WhatsApp y ahí te confirmamos el stock.
+          } @else {
+            Al confirmar un pedido descontamos el stock y te mandamos un mail con el detalle.
+          }
+          El pedido queda firme cuando coordinamos con vos el pago y la
           entrega. Si un producto se agotó o hubo un error evidente de precio, te avisamos y podés cancelar sin costo.
         </p>
 
@@ -40,7 +46,11 @@ import { SELLER, STORE_NAME } from '../core/config/app.config.constants';
         <p>
           Podés revocar la compra dentro de los 10 días corridos desde que recibiste el producto, sin costo y sin
           dar explicaciones (Ley 24.240, art. 34). Hacelo desde el
-          <a routerLink="/arrepentimiento">botón de arrepentimiento</a>: te damos un código de trámite al instante.
+          @if (catalogOnly) {
+            <a [href]="withdrawalLink" target="_blank" rel="noopener">botón de arrepentimiento</a>, que nos escribe por WhatsApp.
+          } @else {
+            <a routerLink="/arrepentimiento">botón de arrepentimiento</a>: te damos un código de trámite al instante.
+          }
           El producto tiene que volver sin uso y en su empaque; te devolvemos el total pagado.
         </p>
 
@@ -52,7 +62,7 @@ import { SELLER, STORE_NAME } from '../core/config/app.config.constants';
 
         <h2>Contacto</h2>
         <p>
-          Por cualquier consulta o reclamo escribinos a {{ seller.email }}. Como consumidor también podés
+          Por cualquier consulta o reclamo escribinos a {{ contact }}. Como consumidor también podés
           hacer un reclamo ante Defensa del Consumidor (Ventanilla Única Federal, argentina.gob.ar/produccion/consumidor).
         </p>
       </article>
@@ -61,5 +71,7 @@ import { SELLER, STORE_NAME } from '../core/config/app.config.constants';
 })
 export class TermsPage {
   store = STORE_NAME;
-  seller = SELLER;
+  catalogOnly = CATALOG_ONLY;
+  withdrawalLink = inject(WhatsappService).buildWithdrawalLink();
+  contact = CONTACT_EMAIL || 'nuestro WhatsApp o nuestras redes';
 }

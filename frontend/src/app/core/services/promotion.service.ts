@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, Signal, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../config/api.config';
+import { CATALOG_ONLY } from '../config/app.config.constants';
 import { CartItem } from '../models/cart.model';
 import {
   Coupon,
@@ -30,7 +31,7 @@ export class PromotionService {
   private activeLoaded = false;
 
   loadActive(): void {
-    if (this.activeLoaded) return;
+    if (CATALOG_ONLY || this.activeLoaded) return;
     this.activeLoaded = true;
     firstValueFrom(this.http.get<Promotion[]>(`${URL}/active`))
       .then(list => this.active.set(list))
@@ -104,10 +105,12 @@ export function cartQuote(
   couponCode: Signal<string> = signal(''),
   email: Signal<string> = signal(''),
 ): { quote: Signal<OrderQuote | null>; loading: Signal<boolean> } {
-  const cart = inject(CartService);
-  const promotions = inject(PromotionService);
   const quote = signal<OrderQuote | null>(null);
   const loading = signal(false);
+  if (CATALOG_ONLY) return { quote, loading };
+
+  const cart = inject(CartService);
+  const promotions = inject(PromotionService);
   let seq = 0;
 
   effect(onCleanup => {

@@ -3,7 +3,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { AuthService } from '../core/services/auth.service';
 import { CartService } from '../core/services/cart.service';
 import { VyLogoComponent } from '../shared/brand/vy-logo.component';
-import { ADMIN_WHATSAPP, SELLER, SOCIAL_LINKS, STORE_NAME } from '../core/config/app.config.constants';
+import { ADMIN_WHATSAPP, CATALOG_ONLY, CONTACT_EMAIL, SOCIAL_LINKS, STORE_NAME } from '../core/config/app.config.constants';
 import { WhatsappService } from '../core/services/whatsapp.service';
 import { SocialIconComponent, SocialNetwork } from '../shared/store/social-icon';
 
@@ -80,7 +80,11 @@ interface StoreLink {
           <vy-logo alto="34px" />
           <p class="vy-muted">Bueno, barato y con yapa. Envíos a todo Rosario.</p>
           <!-- Res. 424/2020: acceso directo y visible al botón de arrepentimiento. -->
-          <a routerLink="/arrepentimiento" class="vy-btn vy-btn--secundario vy-btn--chico self-start">Botón de arrepentimiento</a>
+          @if (catalogOnly) {
+            <a [href]="withdrawalLink" target="_blank" rel="noopener" class="vy-btn vy-btn--secundario vy-btn--chico self-start">Botón de arrepentimiento</a>
+          } @else {
+            <a routerLink="/arrepentimiento" class="vy-btn vy-btn--secundario vy-btn--chico self-start">Botón de arrepentimiento</a>
+          }
           @if (socials.length) {
             <div class="redes">
               @for (social of socials; track social.label) {
@@ -102,14 +106,10 @@ interface StoreLink {
         }
       </div>
       <div class="vy-container pie-base">
-        <!-- Datos del vendedor (Ley 24.240): ver SELLER en app.config.constants.ts -->
-        <p class="vendedor">
-          {{ seller.legalName }} · CUIT {{ seller.cuit }} · {{ seller.address }} · {{ seller.email }}
-        </p>
         <div class="pie-base-fila">
           <span class="vy-label">© {{ year }} {{ storeName }}</span>
-          @if (seller.dataFiscalUrl) {
-            <a [href]="seller.dataFiscalUrl" target="_blank" rel="noopener" class="vy-label">Data Fiscal</a>
+          @if (contactEmail) {
+            <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>
           }
         </div>
       </div>
@@ -211,7 +211,6 @@ interface StoreLink {
       .pie-columna a { color: var(--vy-texto-suave); text-decoration: none; font-size: var(--vy-fs-sm); }
       .pie-columna a:hover { color: var(--vy-verde); }
       .pie-base { border-top: 1px solid var(--vy-borde); padding-block: var(--vy-space-4); display: flex; flex-direction: column; gap: var(--vy-space-2); }
-      .vendedor { color: var(--vy-texto-tenue); font-size: var(--vy-fs-xs); }
       .pie-base-fila { display: flex; justify-content: space-between; gap: var(--vy-space-4); flex-wrap: wrap; }
       .pie-base-fila a { text-decoration: none; }
     `,
@@ -227,7 +226,7 @@ export class StoreLayout {
   navLinks: StoreLink[] = [
     { label: 'Inicio', href: '/' },
     { label: 'Productos', href: '/productos' },
-    { label: 'Mis pedidos', href: '/mis-pedidos' },
+    ...(CATALOG_ONLY ? [] : [{ label: 'Mis pedidos', href: '/mis-pedidos' }]),
     { label: 'Perfil', href: '/perfil' },
   ];
 
@@ -242,7 +241,7 @@ export class StoreLayout {
     {
       title: 'Tu cuenta',
       links: [
-        { label: 'Mis pedidos', href: '/mis-pedidos' },
+        ...(CATALOG_ONLY ? [] : [{ label: 'Mis pedidos', href: '/mis-pedidos' }]),
         { label: 'Perfil', href: '/perfil' },
       ],
     },
@@ -251,17 +250,20 @@ export class StoreLayout {
       links: [
         { label: 'Términos y condiciones', href: '/terminos' },
         { label: 'Privacidad', href: '/privacidad' },
-        { label: 'Botón de arrepentimiento', href: '/arrepentimiento' },
+        ...(CATALOG_ONLY ? [] : [{ label: 'Botón de arrepentimiento', href: '/arrepentimiento' }]),
       ],
     },
   ];
 
-  seller = SELLER;
+  private whatsapp = inject(WhatsappService);
+  catalogOnly = CATALOG_ONLY;
+  withdrawalLink = this.whatsapp.buildWithdrawalLink();
+  contactEmail = CONTACT_EMAIL;
   storeName = STORE_NAME;
   socials: { label: string; href: string; network: SocialNetwork }[] = [
     ...SOCIAL_LINKS.filter(s => s.href),
     // Con el número todavía en placeholder no se muestra (abriría un chat inexistente).
-    ...(inject(WhatsappService).adminConfigured
+    ...(this.whatsapp.adminConfigured
       ? [{ label: 'WhatsApp', href: `https://wa.me/${ADMIN_WHATSAPP}`, network: 'whatsapp' as const }]
       : []),
   ];

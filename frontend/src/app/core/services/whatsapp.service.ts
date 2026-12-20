@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { CartItem } from '../models/cart.model';
 import { Order } from '../models/order.model';
 import { ADMIN_WHATSAPP } from '../config/app.config.constants';
 import { normalizeArPhone } from '../phone';
@@ -9,6 +10,28 @@ export class WhatsappService {
   /** `false` mientras ADMIN_WHATSAPP siga con el placeholder: el checkout no
    * muestra un botón que abriría un chat con un número inexistente. */
   readonly adminConfigured = /^549\d{10}$/.test(ADMIN_WHATSAPP);
+
+  /** El carrito como pedido (modo catálogo): no queda registrado en la tienda. */
+  buildCartLink(items: CartItem[], total: number, customerName?: string): string {
+    const lines = [
+      '¡Hola! Quiero hacer este pedido:',
+      '',
+      ...items.map(i => `- ${i.qty}x ${i.product.name} (${formatPesos(i.product.price)} c/u)`),
+      '',
+      `Total: ${formatPesos(total)}`,
+    ];
+    if (customerName) lines.push(`Nombre: ${customerName}`);
+    return this.linkToAdmin(lines.join('\n'));
+  }
+
+  /** Botón de arrepentimiento en modo catálogo. */
+  buildWithdrawalLink(): string {
+    return this.linkToAdmin('Hola, quiero arrepentirme de una compra. Mi nombre y lo que compré:');
+  }
+
+  private linkToAdmin(message: string): string {
+    return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(message)}`;
+  }
 
   buildOrderMessage(order: Order): string {
     const lines = [
@@ -31,14 +54,12 @@ export class WhatsappService {
   }
 
   buildOrderLink(order: Order): string {
-    const message = encodeURIComponent(this.buildOrderMessage(order));
-    return `https://wa.me/${ADMIN_WHATSAPP}?text=${message}`;
+    return this.linkToAdmin(this.buildOrderMessage(order));
   }
 
   /** Para que un invitado (sin "mis pedidos") pida cancelar su pedido. */
   buildCancelLink(order: Order): string {
-    const message = encodeURIComponent(`Hola, quiero cancelar mi pedido #${order.id} (a nombre de ${order.shipping.fullName}).`);
-    return `https://wa.me/${ADMIN_WHATSAPP}?text=${message}`;
+    return this.linkToAdmin(`Hola, quiero cancelar mi pedido #${order.id} (a nombre de ${order.shipping.fullName}).`);
   }
 
   /** Link para escribirle al cliente, o `null` si no dejó teléfono o el que

@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DsButton } from '../design-system/index';
+import { CATALOG_ONLY } from '../core/config/app.config.constants';
 import { AuthService } from '../core/services/auth.service';
 
 @Component({
@@ -14,26 +15,12 @@ import { AuthService } from '../core/services/auth.service';
           <span class="font-bold text-brand-600">Admin</span>
         </div>
         <nav class="flex flex-col gap-1 p-3 flex-1">
-          <a routerLink="/admin" routerLinkActive="bg-brand-50 text-brand-700" [routerLinkActiveOptions]="{ exact: true }"
-             class="px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100 transition-colors">
-            Dashboard
-          </a>
-          <a routerLink="/admin/productos" routerLinkActive="bg-brand-50 text-brand-700"
-             class="px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100 transition-colors">
-            Productos
-          </a>
-          <a routerLink="/admin/pedidos" routerLinkActive="bg-brand-50 text-brand-700"
-             class="px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100 transition-colors">
-            Pedidos
-          </a>
-          <a routerLink="/admin/promociones" routerLinkActive="bg-brand-50 text-brand-700"
-             class="px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100 transition-colors">
-            Promociones
-          </a>
-          <a routerLink="/admin/arrepentimientos" routerLinkActive="bg-brand-50 text-brand-700"
-             class="px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100 transition-colors">
-            Arrepentimientos
-          </a>
+          @for (link of links; track link.href) {
+            <a [routerLink]="link.href" routerLinkActive="bg-brand-50 text-brand-700" [routerLinkActiveOptions]="{ exact: link.href === '/admin' }"
+               class="px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100 transition-colors">
+              {{ link.label }}
+            </a>
+          }
         </nav>
         <div class="p-3 border-t border-border flex flex-col gap-2">
           <span class="text-xs text-neutral-500 px-1">{{ auth.currentUser()?.name }}</span>
@@ -50,6 +37,16 @@ import { AuthService } from '../core/services/auth.service';
 export class AdminLayout {
   auth = inject(AuthService);
   router = inject(Router);
+
+  links = CATALOG_ONLY
+    ? [{ label: 'Productos', href: '/admin/productos' }]
+    : [
+        { label: 'Dashboard', href: '/admin' },
+        { label: 'Productos', href: '/admin/productos' },
+        { label: 'Pedidos', href: '/admin/pedidos' },
+        { label: 'Promociones', href: '/admin/promociones' },
+        { label: 'Arrepentimientos', href: '/admin/arrepentimientos' },
+      ];
 
   logout(): void {
     this.auth.logout();

@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DsSpinner } from '../design-system/index';
+import { CATALOG_ONLY } from '../core/config/app.config.constants';
 import { ProductService } from '../core/services/product.service';
 import { CartService } from '../core/services/cart.service';
 import { Product } from '../core/models/product.model';
@@ -12,69 +13,73 @@ import { StoreProductCard } from '../shared/store/store-product-card';
   standalone: true,
   imports: [RouterLink, DsSpinner, VyLogoComponent, StoreProductCard],
   template: `
-    <section class="portada vy-container">
-      <vy-logo variante="sello" alto="96px" />
-      <h1 class="titulo">
-        <span class="vy-marker">Bueno, barato</span><br />
-        <span class="vy-heavy">y con yapa</span>
-      </h1>
-      <p class="vy-marker vy-subrayado bajada">Llegó a Rosario</p>
-      <div class="acciones">
-        <a class="vy-btn" routerLink="/productos">Ver productos</a>
-        <a class="vy-btn vy-btn--secundario" href="#como-compro" (click)="scrollTo($event, 'como-compro')">Cómo compro</a>
-      </div>
-      <ul class="beneficios">
-        <li><span class="vy-label">Envíos</span><span class="vy-heavy">a todo Rosario</span></li>
-        <li><span class="vy-label">En cada pedido</span><span class="vy-heavy">un regalo</span></li>
-        <li><span class="vy-label">Pedís</span><span class="vy-heavy">desde el celu</span></li>
-      </ul>
-    </section>
-
-    <section class="vy-container seccion">
-      <div class="seccion-cabecera">
-        <h2 class="vy-titulo"><span class="vy-marker">Lo más</span> <span class="vy-heavy">pedido</span></h2>
-        <a routerLink="/productos" class="ver-todo">Ver todo &rarr;</a>
-      </div>
-
-      @if (products.error() && !products.loaded()) {
-        <div class="estado">
-          <p class="vy-muted">{{ products.error() }}</p>
-          <button type="button" class="vy-btn" [disabled]="products.loading()" (click)="products.refresh()">
-            @if (products.loading()) { <span class="vy-btn-cargando"></span> }
-            Reintentar
-          </button>
+    <main>
+      <section class="portada vy-container">
+        <vy-logo variante="sello" alto="96px" />
+        <h1 class="titulo">
+          <span class="vy-marker">Bueno, barato</span><br />
+          <span class="vy-heavy">y con yapa</span>
+        </h1>
+        <p class="vy-marker vy-subrayado bajada">Llegó a Rosario</p>
+        <div class="acciones">
+          <a class="vy-btn" routerLink="/productos">Ver productos</a>
+          <a class="vy-btn vy-btn--secundario" href="#como-compro" (click)="scrollTo($event, 'como-compro')">Cómo compro</a>
         </div>
-      } @else if (!products.loaded()) {
-        <div class="estado"><ds-spinner size="lg" /></div>
-      } @else {
-        <div class="grilla">
-          @for (product of featured(); track product.id) {
-            <app-store-product-card [product]="product" (addToCart)="onAddToCart($event)" />
-          }
-        </div>
-      }
-    </section>
+        <ul class="beneficios">
+          <li><span class="vy-label">Envíos</span><span class="vy-heavy">a todo Rosario</span></li>
+          <li><span class="vy-label">En cada pedido</span><span class="vy-heavy">un regalo</span></li>
+          <li><span class="vy-label">Pedís</span><span class="vy-heavy">desde el celu</span></li>
+        </ul>
+      </section>
 
-    <section id="como-compro" class="vy-container seccion">
-      <h2 class="vy-titulo"><span class="vy-marker">Cómo</span> <span class="vy-heavy">compro</span></h2>
-      <ol class="pasos">
-        <li class="vy-card paso">
-          <span class="vy-heavy numero">1</span>
-          <span class="vy-marker paso-titulo">Elegí</span>
-          <p class="vy-muted">Sumá al carrito lo que te guste del catálogo.</p>
-        </li>
-        <li class="vy-card paso">
-          <span class="vy-heavy numero">2</span>
-          <span class="vy-marker paso-titulo">Confirmá</span>
-          <p class="vy-muted">Cargá la dirección de envío y confirmá el pedido.</p>
-        </li>
-        <li class="vy-card paso">
-          <span class="vy-heavy numero">3</span>
-          <span class="vy-marker paso-titulo">Mandalo por WhatsApp</span>
-          <p class="vy-muted">Nos llega al toque y coordinamos la entrega. Y va con yapa.</p>
-        </li>
-      </ol>
-    </section>
+      <section class="vy-container seccion">
+        <div class="seccion-cabecera">
+          <h2 class="vy-titulo"><span class="vy-marker">Lo más</span> <span class="vy-heavy">pedido</span></h2>
+          <a routerLink="/productos" class="ver-todo">Ver todo &rarr;</a>
+        </div>
+
+        @if (products.error() && !products.loaded()) {
+          <div class="estado">
+            <p class="vy-muted">{{ products.error() }}</p>
+            <button type="button" class="vy-btn" [disabled]="products.loading()" (click)="products.refresh()">
+              @if (products.loading()) { <span class="vy-btn-cargando"></span> }
+              Reintentar
+            </button>
+          </div>
+        } @else if (!products.loaded()) {
+          <div class="estado"><ds-spinner size="lg" /></div>
+        } @else {
+          <div class="grilla">
+            @for (product of featured(); track product.id) {
+              <app-store-product-card [product]="product" (addToCart)="onAddToCart($event)" />
+            }
+          </div>
+        }
+      </section>
+
+      <section id="como-compro" class="vy-container seccion">
+        <h2 class="vy-titulo"><span class="vy-marker">Cómo</span> <span class="vy-heavy">compro</span></h2>
+        <ol class="pasos">
+          <li class="vy-card paso">
+            <span class="vy-heavy numero">1</span>
+            <span class="vy-marker paso-titulo">Elegí</span>
+            <p class="vy-muted">Sumá al carrito lo que te guste del catálogo.</p>
+          </li>
+          <li class="vy-card paso">
+            <span class="vy-heavy numero">2</span>
+            <span class="vy-marker paso-titulo">Confirmá</span>
+            <p class="vy-muted">
+              {{ catalogOnly ? 'Revisá el carrito y tocá "Pedir por WhatsApp".' : 'Cargá la dirección de envío y confirmá el pedido.' }}
+            </p>
+          </li>
+          <li class="vy-card paso">
+            <span class="vy-heavy numero">3</span>
+            <span class="vy-marker paso-titulo">Mandalo por WhatsApp</span>
+            <p class="vy-muted">Nos llega al toque y coordinamos la entrega. Y va con yapa.</p>
+          </li>
+        </ol>
+      </section>
+    </main>
   `,
   styles: [
     `
@@ -129,6 +134,7 @@ import { StoreProductCard } from '../shared/store/store-product-card';
   ],
 })
 export class HomePage {
+  catalogOnly = CATALOG_ONLY;
   products = inject(ProductService);
   private cart = inject(CartService);
 

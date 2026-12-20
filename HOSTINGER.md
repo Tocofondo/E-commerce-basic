@@ -6,14 +6,16 @@ ni procesos aparte:
 ```
 navegador ──▶ Hostinger (HTTPS) ──▶ NestJS ──▶ MySQL del plan
                                       ├─ /api/v1/*   API
-                                      ├─ /static/*   fotos (~/vaconyapa-uploads)
+                                      ├─ /static/*   fotos (domains/SITIO/vaconyapa-uploads)
                                       └─ el resto    Angular compilado
 ```
 
-> **Estado: base para probar el hosting.** Todavía no están portados login,
-> productos, pedidos ni promociones: la tienda abre, pero sin catálogo. Usar
-> un sitio o subdominio de prueba. La versión completa sigue siendo `backend/`
-> (FastAPI), que necesita un VPS (ver `DEPLOY.md`).
+> **Estado: modo catálogo.** Andan las cuentas y los productos con fotos, y el
+> carrito manda el pedido armado al WhatsApp del admin: no queda registrado ni
+> descuenta stock. Pedidos, promociones y arrepentimiento no están portados;
+> sus pantallas se ocultan con `CATALOG_ONLY`
+> (`frontend/src/app/core/config/app.config.constants.ts`). La versión completa
+> es `backend/` (FastAPI), que necesita un VPS (ver `DEPLOY.md`).
 
 ## 1. Base de datos
 
@@ -43,11 +45,25 @@ Se cargan en hPanel **antes del primer build**. Nunca van al repo.
 
 | Variable | Valor |
 |---|---|
-| `DATABASE_URL` | `mysql://USUARIO:CLAVE@127.0.0.1:3306/BASE` (no usar `localhost`) |
+| `DATABASE_URL` | `mysql://USUARIO:CLAVE@127.0.0.1:3306/BASE` |
 | `SECRET_KEY` | resultado de `openssl rand -hex 32` |
 | `DIAGNOSTICS_TOKEN` | otro resultado de `openssl rand -hex 32` |
 
 Sin una `SECRET_KEY` de 32 caracteres o más, la app no arranca.
+
+Para que salgan los mails ("olvidé mi contraseña"), con una casilla del
+dominio. Sin `SMTP_HOST` no se manda ninguno:
+
+| Variable | Valor |
+|---|---|
+| `PUBLIC_URL` | `https://SITIO`, va en los links de los mails |
+| `SMTP_HOST` | `smtp.hostinger.com` |
+| `SMTP_PORT` | `465` |
+| `SMTP_USER` | la casilla completa |
+| `SMTP_PASSWORD` | la clave de esa casilla |
+
+Con eso cargado, poner `PASSWORD_RESET_ENABLED = true` en
+`app.config.constants.ts`: hasta entonces el login no ofrece recuperar la clave.
 
 ## 4. Probar
 
@@ -63,8 +79,36 @@ curl -H "x-diagnostics-token: EL_TOKEN" https://SITIO-DE-PRUEBA/api/v1/diagnosti
 
 Al terminar, borrar `DIAGNOSTICS_TOKEN`: sin ella la ruta no existe.
 
+## 5. Usuarios
+
+Los clientes se registran solos en `/register`, que nunca crea administradores.
+Para tener el primero: registrarse con ese email y promoverlo en hPanel →
+Bases de datos → phpMyAdmin, en la pestaña SQL:
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'EMAIL-EN-MINUSCULAS';
+```
+
+Después, cerrar sesión en la tienda y volver a entrar.
+
+## Tests de la API
+
+Corren contra el MySQL local. Cada archivo de tests crea y **vacía** su propia
+base (la de `DATABASE_URL` con `_test_...` al final). Si el usuario de
+`DATABASE_URL` no es root, darle permiso una vez:
+
+```sql
+GRANT ALL ON `vaconyapa\_test%`.* TO 'USUARIO'@'%';
+```
+
+```bash
+npm run test:api
+```
+
 ## Si falla
 
 - **`migrate deploy` no conecta durante el build:** usar `build` como script y
   avisar; las migraciones se aplican de otra forma.
-- **`Access denied ... '::1'`:** `DATABASE_URL` dice `localhost`; va `127.0.0.1`.
+- **503 y `ERR_REQUIRE_ASYNC_MODULE` en los logs:** Hostinger carga `main.js`
+  con `require()`; ningún módulo puede tener un `await` fuera de una función.
+- **503 y `SECRET_KEY falta`:** cargar la variable en hPanel (paso 3).
