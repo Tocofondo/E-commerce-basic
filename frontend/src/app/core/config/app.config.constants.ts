@@ -20,7 +20,7 @@ export const SELLER = {
 export const SOCIAL_LINKS: { label: string; href: string; network: 'instagram' | 'tiktok' | 'facebook' }[] = [
   { label: 'Instagram', href: 'https://www.instagram.com/vacon_yapa', network: 'instagram' },
   { label: 'TikTok', href: 'https://www.tiktok.com/@vacon_yapa', network: 'tiktok' },
-  { label: 'Facebook', href: '', network: 'facebook' }, // ej. https://www.facebook.com/vaconyapa
+  { label: 'Facebook', href: 'https://www.facebook.com/share/1EGg6RPLmZ/', network: 'facebook' },
 ];
 
 // Número de WhatsApp del admin, formato internacional sin "+" ni espacios (ej. 5493811234567).
