@@ -95,7 +95,7 @@ Completar como mínimo:
 | `SITE_ADDRESS` | `mitienda.com.ar` (o `:80` si todavía no hay dominio) |
 | `PUBLIC_URL` | `https://mitienda.com.ar` (o `http://<IP>` sin dominio) |
 | `POSTGRES_PASSWORD` | `openssl rand -base64 32 \| tr -d '/+='` |
-| `SECRET_KEY` | `openssl rand -base64 48 \| tr -d '/+='` — **obligatorio**, la API no arranca con el default |
+| `SECRET_KEY` | `openssl rand -base64 48 \| tr -d '/+='` — **obligatorio**, la API no arranca con la de ejemplo ni con menos de 32 caracteres |
 | `SMTP_*` | Para que lleguen los mails (reset de contraseña, confirmación de pedido). Vacío = solo salen en los logs |
 | `ORDER_NOTIFY_EMAIL` | Tu casilla: te llega un aviso por cada pedido nuevo (requiere `SMTP_*`) |
 

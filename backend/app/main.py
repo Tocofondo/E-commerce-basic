@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.types import Scope
 
 from app.api.v1.router import api_router
-from app.core.config import INSECURE_DEFAULT_SECRET_KEY, settings
+from app.core.config import INSECURE_DEFAULT_SECRET_KEY, MIN_SECRET_KEY_LENGTH, settings
 from app.core.logging import setup_logging
 
 setup_logging()
@@ -30,12 +30,18 @@ class ImmutableStaticFiles(StaticFiles):
 def create_app() -> FastAPI:
     is_production = settings.ENVIRONMENT == "production"
 
-    # Con la clave por defecto cualquiera puede firmar un JWT de admin: en
-    # producción mejor no arrancar que arrancar inseguro.
-    if is_production and settings.SECRET_KEY == INSECURE_DEFAULT_SECRET_KEY:
+    # Con una clave de ejemplo (el repo es público) o adivinable cualquiera
+    # puede firmar un JWT de admin: en producción mejor no arrancar que
+    # arrancar inseguro.
+    if is_production and (
+        settings.SECRET_KEY == INSECURE_DEFAULT_SECRET_KEY
+        or len(settings.SECRET_KEY) < MIN_SECRET_KEY_LENGTH
+    ):
         raise RuntimeError(
-            "SECRET_KEY tiene el valor por defecto: definí una propia en el .env "
-            "antes de levantar la API con ENVIRONMENT=production."
+            "SECRET_KEY es la de ejemplo o tiene menos de "
+            f"{MIN_SECRET_KEY_LENGTH} caracteres: definí una propia en el .env antes de "
+            "levantar la API con ENVIRONMENT=production. "
+            "Para generarla: openssl rand -base64 48 | tr -d '/+='"
         )
 
     app = FastAPI(

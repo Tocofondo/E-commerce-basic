@@ -17,6 +17,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # Default de SECRET_KEY: solo sirve para desarrollo local. `create_app()`
 # (app/main.py) se niega a arrancar con ENVIRONMENT=production si sigue así.
 INSECURE_DEFAULT_SECRET_KEY = "change-me-in-.env-this-is-not-secure"
+# Largo mínimo en producción: 32 bytes es lo que pide HS256 (RFC 7518). Además
+# deja afuera el "CAMBIAR" de deploy/.env.example y una clave vacía.
+MIN_SECRET_KEY_LENGTH = 32
 
 
 class Settings(BaseSettings):
