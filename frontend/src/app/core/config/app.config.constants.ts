@@ -18,8 +18,8 @@ export const SELLER = {
 // Redes de la tienda, con su ícono en el pie. Las que queden vacías no se
 // muestran. WhatsApp no va acá: sale de ADMIN_WHATSAPP (abajo).
 export const SOCIAL_LINKS: { label: string; href: string; network: 'instagram' | 'tiktok' | 'facebook' }[] = [
-  { label: 'Instagram', href: '', network: 'instagram' }, // ej. https://www.instagram.com/vaconyapa
-  { label: 'TikTok', href: '', network: 'tiktok' }, // ej. https://www.tiktok.com/@vaconyapa
+  { label: 'Instagram', href: 'https://www.instagram.com/vacon_yapa', network: 'instagram' },
+  { label: 'TikTok', href: 'https://www.tiktok.com/@vacon_yapa', network: 'tiktok' },
   { label: 'Facebook', href: '', network: 'facebook' }, // ej. https://www.facebook.com/vaconyapa
 ];
 
