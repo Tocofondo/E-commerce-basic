@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "vaconyapa-productos": {
+      "command": "node",
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/tools/mcp-productos/server.mjs"]
+    }
+  }
+}

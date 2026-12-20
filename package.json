@@ -15,6 +15,7 @@
     "start": "node dist/main.js",
     "dev": "npm run build:api && node --env-file=.env --watch dist/main.js",
     "test:api": "npm run build:api && node --env-file=.env --test 'api/test/*.test.mjs'",
+    "test:mcp": "npm run build:api && node --env-file=.env --test tools/mcp-productos/mcp.test.mjs",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy"
   },

@@ -91,6 +91,26 @@ UPDATE users SET role = 'admin' WHERE email = 'EMAIL-EN-MINUSCULAS';
 
 Después, cerrar sesión en la tienda y volver a entrar.
 
+## Cargar productos con Claude (MCP)
+
+`tools/mcp-productos` es un MCP local que usa la API de la tienda. Puede ver el
+catálogo, crear y editar productos, pausarlos y subir fotos (JPG, PNG, WEBP, GIF
+o HEIC en Mac). No borra productos ni fotos: eso se hace en el panel.
+
+```bash
+npm --prefix tools/mcp-productos ci          # una sola vez
+npm --prefix tools/mcp-productos run login   # pide email y contraseña de admin
+```
+
+La sesión dura 24 horas. Se guarda solo el token, en
+`~/.config/vaconyapa/session.json`; la contraseña no se guarda ni se le pasa a
+Claude. Para cerrarla antes, borrar ese archivo. Después, abrir una sesión nueva
+de Claude Code en este repo y aceptar el servidor `vaconyapa-productos`
+(`.mcp.json`).
+
+Para probar contra la tienda local: `run login -- http://localhost:3000`. La
+sesión apunta a una sola tienda por vez; `ver_catalogo` dice a cuál.
+
 ## Tests de la API
 
 Corren contra el MySQL local. Cada archivo de tests crea y **vacía** su propia

@@ -34,6 +34,9 @@ keep the same routes and JSON so `frontend/` doesn't change.
   `ZodPipe` (422 in Pydantic's format), `IdPipe`, `money`, `RateLimiter`,
   `Mailer`, `arPhone`.
 - Admins are promoted with SQL (`HOSTINGER.md`); no endpoint creates them.
+- `tools/mcp-productos`: local stdio MCP (own `package.json`, wired in `.mcp.json`)
+  that manages the live catalog through the API with an admin token saved by
+  its `login` script. Never ask for or read that token or the password.
 - Hostinger loads `dist/main.js` with `require()`: no top-level `await` in `api/src`.
 - Constraints: no background workers or long-lived in-memory state (the host
   stops idle apps), uploads outside the app folder (`UPLOADS_DIR`).
@@ -45,6 +48,7 @@ npm ci                 # also runs prisma generate
 cp .env.example .env   # fill in; needs a local MySQL
 npm run db:deploy && npm run build && npm run dev
 npm run test:api       # real MySQL, wipes its `<DATABASE_URL>_test_*` databases
+npm run test:mcp       # the products MCP against the real API, same setup
 ```
 
 ## Commands
