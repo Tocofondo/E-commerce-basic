@@ -13,3 +13,10 @@ Thumbs.db
 .settings/
 *.sublime-workspace
 .history/*
+
+# App Node (NestJS + Prisma)
+/node_modules/
+/dist/
+/.env
+/uploads/
+/api/src/generated/

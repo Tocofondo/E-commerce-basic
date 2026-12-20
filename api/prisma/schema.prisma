@@ -1,0 +1,184 @@
+// Modelo de datos en MySQL/MariaDB. Mismas tablas y columnas que tenía el
+// backend en Postgres (backend/app/modules/*/models.py).
+//
+// Los CHECK y las columnas con collation binaria no se pueden expresar acá:
+// están escritos a mano en migrations/*_init/migration.sql.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id                 String    @id @default(uuid()) @db.Char(36)
+  /// Siempre en minúsculas.
+  email              String    @unique @db.VarChar(255)
+  phone              String    @db.VarChar(30)
+  hashedPassword     String    @map("hashed_password") @db.VarChar(255)
+  fullName           String?   @map("full_name") @db.VarChar(255)
+  role               String    @default("customer") @db.VarChar(20)
+  isActive           Boolean   @default(true) @map("is_active")
+  referralCode       String    @unique @map("referral_code") @db.VarChar(16)
+  referredById       String?   @map("referred_by_id") @db.Char(36)
+  referralRewardedAt DateTime? @map("referral_rewarded_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+
+  referredBy User?    @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals  User[]   @relation("Referrals")
+  orders     Order[]
+  coupons    Coupon[]
+
+  @@map("users")
+}
+
+model Product {
+  id            Int      @id @default(autoincrement())
+  name          String   @db.VarChar(255)
+  description   String   @db.Text
+  category      String   @db.VarChar(100)
+  price         Decimal  @db.Decimal(12, 2)
+  originalPrice Decimal? @map("original_price") @db.Decimal(12, 2)
+  stock         Int      @default(0)
+  rating        Float?
+  reviewCount   Int?     @map("review_count")
+  badgeLabel    String?  @map("badge_label") @db.VarChar(50)
+  badgeVariant  String?  @map("badge_variant") @db.VarChar(20)
+  /// Soft delete: pausar un producto lo saca del catálogo y conserva la fila.
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  images     ProductImage[]
+  orderItems OrderItem[]
+  promotions Promotion[]
+
+  @@index([category])
+  @@index([isActive])
+  @@map("products")
+}
+
+model ProductImage {
+  id            String   @id @default(uuid()) @db.Char(36)
+  productId     Int      @map("product_id")
+  filename      String   @db.VarChar(255)
+  contentType   String   @map("content_type") @db.VarChar(100)
+  thumbFilename String?  @map("thumb_filename") @db.VarChar(255)
+  width         Int?
+  height        Int?
+  position      Int      @default(0)
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("product_images")
+}
+
+model Order {
+  id                 Int      @id @default(autoincrement())
+  /// NULL = compra como invitado.
+  userId             String?  @map("user_id") @db.Char(36)
+  customerEmail      String?  @map("customer_email") @db.VarChar(255)
+  status             String   @default("pendiente") @db.VarChar(20)
+  subtotal           Decimal  @db.Decimal(12, 2)
+  discountTotal      Decimal  @default(0) @map("discount_total") @db.Decimal(12, 2)
+  total              Decimal  @db.Decimal(12, 2)
+  /// Snapshot [{label, amount}]. Sin default en la base: lo pone la app.
+  discounts          Json
+  couponId           Int?     @map("coupon_id")
+  couponCode         String?  @map("coupon_code") @db.VarChar(40)
+  shippingFullName   String   @map("shipping_full_name") @db.VarChar(255)
+  shippingPhone      String?  @map("shipping_phone") @db.VarChar(50)
+  shippingAddress    String   @map("shipping_address") @db.VarChar(255)
+  shippingCity       String   @map("shipping_city") @db.VarChar(100)
+  shippingPostalCode String   @map("shipping_postal_code") @db.VarChar(20)
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  user   User?       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  coupon Coupon?     @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  items  OrderItem[]
+
+  @@index([userId])
+  @@index([couponId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id           Int     @id @default(autoincrement())
+  orderId      Int     @map("order_id")
+  productId    Int?    @map("product_id")
+  productName  String  @map("product_name") @db.VarChar(255)
+  productImage String  @map("product_image") @db.VarChar(1000)
+  unitPrice    Decimal @map("unit_price") @db.Decimal(12, 2)
+  qty          Int
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model Promotion {
+  id        Int       @id @default(autoincrement())
+  name      String    @db.VarChar(120)
+  kind      String    @db.VarChar(20)
+  percent   Decimal   @db.Decimal(5, 2)
+  productId Int?      @map("product_id")
+  category  String?   @db.VarChar(100)
+  minQty    Int       @default(1) @map("min_qty")
+  minAmount Decimal?  @map("min_amount") @db.Decimal(12, 2)
+  startsAt  DateTime? @map("starts_at")
+  endsAt    DateTime? @map("ends_at")
+  isActive  Boolean   @default(true) @map("is_active")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  // Restrict (no Cascade): MySQL no deja usar en un CHECK una columna con
+  // acción referencial, y los productos no se borran (soft delete).
+  product Product? @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([productId])
+  @@map("promotions")
+}
+
+model Coupon {
+  id        Int       @id @default(autoincrement())
+  /// Siempre en mayúsculas.
+  code      String    @unique @db.VarChar(40)
+  percent   Decimal   @db.Decimal(5, 2)
+  minAmount Decimal?  @map("min_amount") @db.Decimal(12, 2)
+  maxUses   Int?      @map("max_uses")
+  uses      Int       @default(0)
+  expiresAt DateTime? @map("expires_at")
+  isActive  Boolean   @default(true) @map("is_active")
+  origin    String    @default("admin") @db.VarChar(20)
+  ownerId   String?   @map("owner_id") @db.Char(36)
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  owner  User?   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  orders Order[]
+
+  @@index([ownerId])
+  @@map("coupons")
+}
+
+model WithdrawalRequest {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique @db.VarChar(20)
+  fullName    String   @map("full_name") @db.VarChar(255)
+  email       String   @db.VarChar(255)
+  phone       String   @db.VarChar(30)
+  orderNumber String   @map("order_number") @db.VarChar(50)
+  reason      String   @db.Text
+  status      String   @default("pendiente") @db.VarChar(20)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("withdrawal_requests")
+}

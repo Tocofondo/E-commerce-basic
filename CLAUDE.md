@@ -10,6 +10,30 @@ cart is the one piece still local: it lives in the browser's `localStorage` and
 is not shared across devices — see "Frontend data flow" below before assuming
 an endpoint exists for it.
 
+### Migration in progress: NestJS + Prisma + MySQL
+
+The owner's hosting (Hostinger Business) runs neither Python, Postgres nor
+Docker, so the backend is being ported to Node on `feat/nestjs-hostinger`.
+`backend/` (FastAPI) stays the reference for behavior until the port is done;
+keep the same routes and JSON so `frontend/` doesn't change.
+
+- The root `package.json` is the Node app; sources in `api/src`, Prisma schema
+  and migrations in `api/prisma`, output in `dist/` (Angular in `dist/public`).
+  ESM: relative imports end in `.js`.
+- Done: config, Prisma schema, static/SPA serving (`web.ts`), `/health`,
+  token-gated `/api/v1/diagnostics` (temporary). Not ported: every business
+  module. Deploy steps: `HOSTINGER.md`.
+- Constraints: no background workers or long-lived in-memory state (the host
+  stops idle apps), uploads outside the app folder (`UPLOADS_DIR`).
+- CHECKs and `utf8mb4_bin` columns are handwritten in the init migration.
+- Prisma is pinned to 7.x (npm's `latest` is an 8.0 release candidate).
+
+```bash
+npm ci                 # also runs prisma generate
+cp .env.example .env   # fill in; needs a local MySQL
+npm run db:deploy && npm run build && npm run dev
+```
+
 ## Commands
 
 ### Backend (`backend/`)
@@ -69,7 +93,7 @@ Config lives in `deploy/.env` (from `deploy/.env.example`, git-ignored); the
 compose file forces `ENVIRONMENT=production` and derives `FRONTEND_URL`,
 `BACKEND_PUBLIC_URL` and `CORS_ORIGINS` from `PUBLIC_URL`. With
 `ENVIRONMENT=production` the API refuses to start with the default
-`SECRET_KEY` and disables `/docs`/`/redoc`/`/openapi.json`.
+`SECRET_KEY` or one under 32 characters, and disables `/docs`/`/redoc`/`/openapi.json`.
 
 ```bash
 cd deploy && docker compose up -d --build
